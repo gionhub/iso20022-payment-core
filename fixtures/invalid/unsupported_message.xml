@@ -1,0 +1,8 @@
+﻿<Document xmlns="urn:iso:std:iso:20022:tech:xsd:reda.001.001.01">
+    <RedaMessage>
+        <GrpHdr>
+            <MsgId>MSG-UNSUPPORTED-001</MsgId>
+            <CreDtTm>2026-06-10T15:30:00Z</CreDtTm>
+        </GrpHdr>
+    </RedaMessage>
+</Document>

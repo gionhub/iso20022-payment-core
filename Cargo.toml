@@ -1,24 +1,31 @@
 ﻿[package]
 name = "iso20022-payment-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "Core Rust crate for parsing, classifying and structurally validating ISO 20022 payment messages."
+description = "ISO 20022 payment message parser and structural validator in Rust"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/gionhub/iso20022-payment-core"
 readme = "README.md"
 keywords = ["iso20022", "payments", "banking", "xml", "rust"]
-categories = ["parser-implementations", "encoding"]
+categories = ["parser-implementations", "finance"]
 
 [dependencies]
 thiserror = "2.0"
 roxmltree = "0.20"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+rust_decimal = { version = "1.36", features = ["serde"] }
+tracing = { version = "0.1", optional = true }
+quick-xml = { version = "0.36", optional = true }
 
 [dev-dependencies]
 insta = "1.43"
+proptest = "1.5"
 
 [features]
 default = ["xml", "validation"]
 xml = []
 validation = []
+observability = ["dep:tracing"]
+streaming = ["dep:quick-xml"]

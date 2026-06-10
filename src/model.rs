@@ -1,4 +1,6 @@
+﻿use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Iso20022Document {
@@ -70,11 +72,100 @@ impl MessageType {
             full_name,
         }
     }
+
+    pub fn kind(&self) -> String {
+        format!("{}.{}", self.family.as_str(), self.message)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MessageVersion {
+    pub variant: String,
+    pub version: String,
+}
+
+impl MessageVersion {
+    pub fn new(variant: impl Into<String>, version: impl Into<String>) -> Self {
+        Self {
+            variant: variant.into(),
+            version: version.into(),
+        }
+    }
+
+    pub fn as_identifier_suffix(&self) -> String {
+        format!("{}.{}", self.variant, self.version)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct CommonFields {
+    pub msg_id: Option<String>,
+    pub cre_dt_tm: Option<String>,
+    pub nb_of_txs: Option<String>,
+    pub ctrl_sum: Option<String>,
+    pub ctrl_sum_decimal: Option<Decimal>,
+    pub initiating_party: Option<String>,
+}
+
+impl CommonFields {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn with_msg_id(mut self, value: impl Into<String>) -> Self {
+        self.msg_id = Some(value.into());
+        self
+    }
+
+    pub fn with_creation_datetime(mut self, value: impl Into<String>) -> Self {
+        self.cre_dt_tm = Some(value.into());
+        self
+    }
+
+    pub fn has_required_group_header_fields(&self) -> bool {
+        self.msg_id
+            .as_deref()
+            .is_some_and(|value| !value.trim().is_empty())
+            && self
+                .cre_dt_tm
+                .as_deref()
+                .is_some_and(|value| !value.trim().is_empty())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ParsedMessage {
+    pub raw_xml: String,
+    pub namespace: String,
+    pub root_element: String,
+    pub business_root: Option<String>,
+    pub business_element: Option<String>,
+    pub family: MessageFamily,
+    pub message_type: MessageType,
+    pub version: MessageVersion,
+    pub common_fields: CommonFields,
+    pub message_id: Option<MessageId>,
+    pub node_counts: HashMap<String, usize>,
+}
+
+impl ParsedMessage {
+    pub fn family(&self) -> MessageFamily {
+        self.message_type.family
+    }
+
+    pub fn message_id(&self) -> Option<&str> {
+        self.common_fields.msg_id.as_deref()
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Iso20022Document, MessageFamily, MessageId, MessageType};
+    use super::{
+        CommonFields, Iso20022Document, MessageFamily, MessageId, MessageType, MessageVersion,
+        ParsedMessage,
+    };
+    use rust_decimal::Decimal;
+    use std::collections::HashMap;
 
     #[test]
     fn message_family_returns_iso20022_prefix() {
@@ -99,6 +190,67 @@ mod tests {
         assert_eq!(message_type.variant, "001");
         assert_eq!(message_type.version, "03");
         assert_eq!(message_type.full_name, "pain.001.001.03");
+    }
+
+    #[test]
+    fn message_type_builds_kind() {
+        let message_type = MessageType::new(MessageFamily::Pacs, "008", "001", "08");
+
+        assert_eq!(message_type.kind(), "pacs.008");
+    }
+
+    #[test]
+    fn message_version_builds_identifier_suffix() {
+        let version = MessageVersion::new("001", "03");
+
+        assert_eq!(version.as_identifier_suffix(), "001.03");
+    }
+
+    #[test]
+    fn common_fields_detects_required_group_header_fields() {
+        let fields = CommonFields::new()
+            .with_msg_id("MSG-001")
+            .with_creation_datetime("2026-06-10T15:30:00Z");
+
+        assert!(fields.has_required_group_header_fields());
+    }
+
+    #[test]
+    fn common_fields_keeps_decimal_amount() {
+        let fields = CommonFields {
+            ctrl_sum: Some("100.25".to_string()),
+            ctrl_sum_decimal: Some(Decimal::new(10025, 2)),
+            ..CommonFields::default()
+        };
+
+        assert_eq!(fields.ctrl_sum.as_deref(), Some("100.25"));
+        assert_eq!(fields.ctrl_sum_decimal, Some(Decimal::new(10025, 2)));
+    }
+
+    #[test]
+    fn parsed_message_exposes_family_and_message_id() {
+        let message_type = MessageType::new(MessageFamily::Pain, "001", "001", "03");
+        let parsed = ParsedMessage {
+            raw_xml: "<Document />".to_string(),
+            namespace: "urn:iso:std:iso:20022:tech:xsd:pain.001.001.03".to_string(),
+            root_element: "Document".to_string(),
+            business_root: Some("CstmrCdtTrfInitn".to_string()),
+            business_element: Some("CstmrCdtTrfInitn".to_string()),
+            family: MessageFamily::Pain,
+            message_type,
+            version: MessageVersion::new("001", "03"),
+            common_fields: CommonFields::new().with_msg_id("MSG-001"),
+            message_id: Some(MessageId::new("MSG-001")),
+            node_counts: HashMap::new(),
+        };
+
+        assert_eq!(parsed.family(), MessageFamily::Pain);
+        assert_eq!(parsed.message_id(), Some("MSG-001"));
+        assert_eq!(parsed.family, MessageFamily::Pain);
+        assert_eq!(
+            parsed.message_id.as_ref().map(MessageId::as_str),
+            Some("MSG-001")
+        );
     }
 
     #[test]

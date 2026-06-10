@@ -1,0 +1,10 @@
+﻿<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
+    <CstmrCdtTrfInitn>
+        <GrpHdr>
+            <MsgId>MSG-BAD-DATE-001</MsgId>
+            <CreDtTm>10-06-2026</CreDtTm>
+            <NbOfTxs>1</NbOfTxs>
+            <CtrlSum>150.25</CtrlSum>
+        </GrpHdr>
+    </CstmrCdtTrfInitn>
+</Document>

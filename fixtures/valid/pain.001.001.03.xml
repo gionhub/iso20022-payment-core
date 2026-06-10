@@ -1,8 +1,13 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
-<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
+﻿<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
     <CstmrCdtTrfInitn>
         <GrpHdr>
             <MsgId>MSG-PAIN-001</MsgId>
+            <CreDtTm>2026-06-10T15:30:00Z</CreDtTm>
+            <NbOfTxs>2</NbOfTxs>
+            <CtrlSum>1000.25</CtrlSum>
+            <InitgPty>
+                <Nm>ACME Payments</Nm>
+            </InitgPty>
         </GrpHdr>
     </CstmrCdtTrfInitn>
 </Document>

@@ -4,7 +4,7 @@ Rust crate for parsing, classifying and structurally validating ISO 20022 paymen
 
 ## Status
 
-Phase 01 implemented locally: base ISO 20022 model, domain errors, namespace classification, message family detection, basic MsgId extraction, fixtures and initial ValidationReport.
+Phase 02 implemented locally: XML parser, structural validator, common field extraction, datetime validation with chrono, decimal amount validation with rust_decimal, valid and invalid fixtures, integration tests and basic usage example.
 
 ## Scope
 
@@ -32,6 +32,23 @@ Implemented in Phase 01:
 - Valid and invalid XML fixtures.
 - Unit and integration tests.
 
+Implemented in Phase 02:
+
+- Local XML parser using roxmltree.
+- ParsedMessage model with namespace, root element, business root, message type, version and node counts.
+- CommonFields model with MsgId, CreDtTm, NbOfTxs, CtrlSum and InitgPty/Nm.
+- CtrlSum parsed with rust_decimal.
+- CreDtTm validation with chrono RFC3339 parser.
+- Accumulated ValidationReport errors and warnings.
+- Public inspect function.
+- Public parse_document function returning ParsedMessage.
+- Public validate_basic function with structural validation.
+- Valid fixtures for pain.001.001.03, pacs.008.001.08 and camt.053.001.02.
+- Invalid fixtures for malformed XML, unknown namespace, unsupported message, missing required fields, invalid datetime, invalid amount and invalid transaction count.
+- Integration validator tests.
+- Basic example in examples/basic_usage.rs.
+- Optional observability and streaming features compile.
+
 Out of initial MVP:
 
 - Runtime XSD validation.
@@ -45,50 +62,52 @@ Out of initial MVP:
 - Deep financial validation.
 - CLI.
 
-## Supported message families in Phase 01
+## Supported message families in Phase 02
 
 | Family | Example namespace identifier | Status |
 |---|---|---|
-| pain | pain.001.001.03 | Basic classification |
-| pacs | pacs.008.001.08 | Basic classification |
-| camt | camt.053.001.02 | Basic classification |
+| pain | pain.001.001.03 | Parsed and structurally validated |
+| pacs | pacs.008.001.08 | Parsed and structurally validated |
+| camt | camt.053.001.02 | Parsed and structurally validated |
 
 ## Basic usage
 
 ```rust
-use iso20022_payment_core::{parse_document, validate_basic, MessageFamily};
+use iso20022_payment_core::{inspect, validate_basic};
 
 let xml = r#"
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
     <CstmrCdtTrfInitn>
         <GrpHdr>
             <MsgId>MSG-001</MsgId>
+            <CreDtTm>2026-06-10T15:30:00Z</CreDtTm>
+            <NbOfTxs>1</NbOfTxs>
+            <CtrlSum>100.00</CtrlSum>
         </GrpHdr>
     </CstmrCdtTrfInitn>
 </Document>
 "#;
 
-let document = parse_document(xml)?;
-assert_eq!(document.family, MessageFamily::Pain);
-assert_eq!(document.message_type.full_name, "pain.001.001.03");
+let parsed = inspect(xml)?;
+assert_eq!(parsed.message_type.full_name, "pain.001.001.03");
+assert_eq!(parsed.message_id(), Some("MSG-001"));
 
 let report = validate_basic(xml);
 assert!(report.valid);
-```
+Public API
+Function    Purpose
+inspect(xml)    Parses XML and returns ParsedMessage.
+parse_document(xml)    Alias for inspect, kept as public parsing entry point.
+validate_basic(xml)    Parses and validates the message, returning ValidationReport.
+Project documentation
 
-## Project documentation
+Additional technical documentation is available in the docs/ folder.
 
-Additional technical documentation is available in the [`docs/`](docs/) folder.
-
-| Document | Description |
-|---|---|
-| [CRATE_FLOW.md](docs/CRATE_FLOW.md) | Explains the internal crate flow from receiving an XML to returning a ValidationReport. |
-| [REVIEWER_GUIDE.md](docs/REVIEWER_GUIDE.md) | Short guide for recruiters or technical reviewers explaining the project value, scope and architecture. |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Describes internal modules, design decisions and technical architecture. |
-
-## Project structure
-
-```text
+Document    Description
+CRATE_FLOW.md    Explains the internal crate flow from receiving an XML to returning a ValidationReport.
+REVIEWER_GUIDE.md    Short guide for recruiters or technical reviewers explaining the project value, scope and architecture.
+ARCHITECTURE.md    Describes internal modules, design decisions and technical architecture.
+Project structure
 iso20022-payment-core/
 ├── Cargo.toml
 ├── README.md
@@ -96,6 +115,10 @@ iso20022-payment-core/
 ├── LICENSE-MIT
 ├── LICENSE-APACHE
 ├── docs/
+├── assets/
+│   └── rust_repo.png
+├── examples/
+│   └── basic_usage.rs
 ├── fixtures/
 │   ├── valid/
 │   └── invalid/
@@ -104,42 +127,53 @@ iso20022-payment-core/
 │   ├── error.rs
 │   ├── lib.rs
 │   ├── model.rs
-│   └── report.rs
+│   ├── parser.rs
+│   ├── report.rs
+│   └── validator.rs
 └── tests/
-    └── integration_classification_test.rs
-```
-
-## Development
+    ├── integration_classification_test.rs
+    └── integration_validator_test.rs
+Development
 
 Basic validation commands:
 
-```powershell
 cargo fmt
 cargo fmt --check
 cargo check
 cargo test
+cargo test --features observability
+cargo test --features streaming
 cargo clippy -- -D warnings
-```
+cargo run --example basic_usage
+Current test coverage
 
-## Current test coverage
+Phase 02 includes unit and integration tests for:
 
-Phase 01 includes unit and integration tests for:
-
-- Domain errors.
-- Base model.
-- Namespace extraction.
-- Namespace validation.
-- Message identifier parsing.
-- Family classification.
-- MessageType parsing.
-- Basic MsgId extraction.
-- ValidationReport creation.
-- Valid fixtures.
-- Invalid fixtures.
-
-## License
+Domain errors.
+Base model.
+Namespace extraction.
+Namespace validation.
+Message identifier parsing.
+Family classification.
+MessageType parsing.
+XML parser.
+Common field extraction.
+Decimal CtrlSum parsing.
+RFC3339 datetime validation.
+NbOfTxs validation.
+ValidationReport accumulation.
+Valid fixtures.
+Invalid fixtures.
+Basic usage example.
+Feature flags
+Feature    Purpose    Status
+xml    XML support for the core parser    Default
+validation    Structural validation support    Default
+observability    Optional tracing dependency    Compiles
+streaming    Optional quick-xml dependency for future streaming support    Compiles
+License
 
 This project is licensed under either of the following licenses, at your option:
 
-- [MIT License](LICENSE-MIT)
-- [Apache License 2.0](LICENSE-APACHE)
+MIT License
+Apache License 2.0

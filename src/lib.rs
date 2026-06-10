@@ -1,41 +1,47 @@
 ﻿pub mod classification;
 pub mod error;
 pub mod model;
+pub mod parser;
 pub mod report;
+pub mod validator;
 
-pub use classification::parse_document;
 pub use error::{Iso20022Error, Result};
-pub use model::{Iso20022Document, MessageFamily, MessageId, MessageType};
+pub use model::{
+    CommonFields, Iso20022Document, MessageFamily, MessageId, MessageType, MessageVersion,
+    ParsedMessage,
+};
+pub use parser::Iso20022Parser;
 pub use report::{Severity, ValidationIssue, ValidationReport};
+pub use validator::Validator;
 
 pub fn crate_name() -> &'static str {
     "iso20022-payment-core"
 }
 
+pub fn inspect(xml: &str) -> Result<ParsedMessage> {
+    Validator::new().inspect(xml)
+}
+
+pub fn parse_document(xml: &str) -> Result<ParsedMessage> {
+    inspect(xml)
+}
+
 pub fn validate_basic(xml: &str) -> ValidationReport {
-    match parse_document(xml) {
-        Ok(document) => ValidationReport::valid(
-            document.message_id.map(|message_id| message_id.0),
-            Some(document.family.as_str().to_string()),
-            Some(document.message_type.full_name),
-        ),
-        Err(error) => ValidationReport::invalid(ValidationIssue::error(
-            "ISO20022_BASIC_VALIDATION_ERROR",
-            error.to_string(),
-            Some("/Document".to_string()),
-        )),
-    }
+    Validator::new().validate_basic(xml)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{crate_name, validate_basic};
+    use super::{MessageFamily, crate_name, inspect, parse_document, validate_basic};
 
     const VALID_XML: &str = r#"
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
     <BkToCstmrStmt>
         <GrpHdr>
             <MsgId>MSG-CAMT-001</MsgId>
+            <CreDtTm>2026-06-10T15:30:00Z</CreDtTm>
+            <NbOfTxs>1</NbOfTxs>
+            <CtrlSum>100.00</CtrlSum>
         </GrpHdr>
     </BkToCstmrStmt>
 </Document>
@@ -47,6 +53,24 @@ mod tests {
     }
 
     #[test]
+    fn inspect_returns_parsed_message_for_supported_message() {
+        let parsed = inspect(VALID_XML).expect("valid ISO 20022 XML should inspect");
+
+        assert_eq!(parsed.family, MessageFamily::Camt);
+        assert_eq!(parsed.message_id(), Some("MSG-CAMT-001"));
+        assert_eq!(parsed.message_type.full_name, "camt.053.001.02");
+    }
+
+    #[test]
+    fn parse_document_returns_parsed_message_for_supported_message() {
+        let parsed = parse_document(VALID_XML).expect("valid ISO 20022 XML should parse");
+
+        assert_eq!(parsed.family, MessageFamily::Camt);
+        assert_eq!(parsed.message_id(), Some("MSG-CAMT-001"));
+        assert_eq!(parsed.message_type.full_name, "camt.053.001.02");
+    }
+
+    #[test]
     fn validate_basic_returns_valid_report_for_supported_message() {
         let report = validate_basic(VALID_XML);
 
@@ -54,7 +78,7 @@ mod tests {
         assert_eq!(report.message_id.as_deref(), Some("MSG-CAMT-001"));
         assert_eq!(report.family.as_deref(), Some("camt"));
         assert_eq!(report.message_type.as_deref(), Some("camt.053.001.02"));
-        assert!(report.issues.is_empty());
+        assert!(report.error_count() == 0);
     }
 
     #[test]
