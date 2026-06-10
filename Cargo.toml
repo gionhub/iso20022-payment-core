@@ -1,0 +1,17 @@
+﻿[package]
+name = "iso20022-payment-core"
+version = "0.1.0"
+edition = "2024"
+description = "Core Rust crate for parsing, classifying and structurally validating ISO 20022 payment messages."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/gionhub/iso20022-payment-core"
+readme = "README.md"
+keywords = ["iso20022", "payments", "banking", "xml", "rust"]
+categories = ["parser-implementations", "encoding"]
+
+[dependencies]
+
+[features]
+default = ["xml", "validation"]
+xml = []
+validation = []
