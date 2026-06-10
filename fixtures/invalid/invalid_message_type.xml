@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001">
+    <CstmrCdtTrfInitn>
+        <GrpHdr>
+            <MsgId>MSG-INVALID-TYPE</MsgId>
+        </GrpHdr>
+    </CstmrCdtTrfInitn>
+</Document>
