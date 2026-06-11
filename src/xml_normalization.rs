@@ -46,10 +46,8 @@ fn render_element(node: roxmltree::Node<'_, '_>, output: &mut String, is_root: b
 
     let mut attributes: Vec<(String, String)> = Vec::new();
 
-    if is_root {
-        if let Some(namespace) = node.tag_name().namespace() {
-            attributes.push(("xmlns".to_string(), namespace.to_string()));
-        }
+    if is_root && let Some(namespace) = node.tag_name().namespace() {
+        attributes.push(("xmlns".to_string(), namespace.to_string()));
     }
 
     for attribute in node.attributes() {

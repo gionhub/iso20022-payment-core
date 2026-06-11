@@ -85,5 +85,5 @@ fn broken_xml_returns_controlled_error_report() {
 #[cfg(not(feature = "security"))]
 #[test]
 fn tampering_digest_tests_require_security_feature() {
-    assert!(true);
+    let _ = "security feature disabled";
 }
