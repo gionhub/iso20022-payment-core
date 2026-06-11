@@ -1,0 +1,103 @@
+﻿name: Rust CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo check
+        run: cargo check --all-targets
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Clippy default features
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Clippy selected features
+        run: cargo clippy --all-targets --features "cli observability security xml_normalization" -- -D warnings
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test default features
+        run: cargo test
+
+      - name: Test cli feature
+        run: cargo test --features cli
+
+      - name: Test observability feature
+        run: cargo test --features observability
+
+      - name: Test security feature
+        run: cargo test --features security
+
+      - name: Test xml_normalization feature
+        run: cargo test --features xml_normalization
+
+      - name: Test selected features together
+        run: cargo test --features "cli observability security xml_normalization"
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run basic usage example
+        run: cargo run --example basic_usage
+
+      - name: Run hardening usage example
+        run: cargo run --features "security xml_normalization" --example hardening_usage

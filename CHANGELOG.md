@@ -2,6 +2,50 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - Phase 05
+
+### Added
+
+- GitHub Actions workflow for Rust CI.
+- Automated formatting check.
+- Automated cargo check.
+- Automated clippy with warnings denied.
+- Automated tests for default and optional features.
+- Automated selected feature combination test.
+- Automated basic usage example execution.
+- Automated hardening usage example execution.
+- Future release checklist without productive CD.
+
+### Changed
+
+- README updated for Phase 05.
+- README is now bilingual with English first and Spanish second.
+- README now includes the Rust CI badge.
+- Project structure now documents .github/workflows/rust.yml.
+- Project structure now documents examples/hardening_usage.rs.
+
+### QA
+
+- cargo fmt.
+- cargo fmt --check.
+- cargo check.
+- cargo clippy -- -D warnings.
+- cargo test.
+- cargo test --features cli.
+- cargo test --features observability.
+- cargo test --features security.
+- cargo test --features xml_normalization.
+- cargo test --features "cli observability security xml_normalization".
+- cargo run --example basic_usage.
+- cargo run --features "security xml_normalization" --example hardening_usage.
+
+### Notes
+
+- This phase implements CI only.
+- CD and crates.io publication remain out of scope.
+- No new ISO 20022 business logic was added.
+- Runtime XSD validation, XMLDSig, PKCS#12 and official C14N remain out of scope.
+
 ## [Unreleased] - Phase 04
 
 ### Added
@@ -223,4 +267,3 @@ All notable changes to this project will be documented in this file.
 - Initial ARCHITECTURE.md.
 - Initial smoke test in src/lib.rs.
 - Local Git repository preparation.
-
