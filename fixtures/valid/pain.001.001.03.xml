@@ -9,5 +9,32 @@
                 <Nm>ACME Payments</Nm>
             </InitgPty>
         </GrpHdr>
+        <PmtInf>
+            <Dbtr>
+                <Nm>ACME Payments</Nm>
+            </Dbtr>
+            <CdtTrfTxInf>
+                <PmtId>
+                    <EndToEndId>E2E-PAIN-001</EndToEndId>
+                </PmtId>
+                <Amt>
+                    <InstdAmt Ccy="USD">400.00</InstdAmt>
+                </Amt>
+                <Cdtr>
+                    <Nm>Vendor One</Nm>
+                </Cdtr>
+            </CdtTrfTxInf>
+            <CdtTrfTxInf>
+                <PmtId>
+                    <EndToEndId>E2E-PAIN-002</EndToEndId>
+                </PmtId>
+                <Amt>
+                    <InstdAmt Ccy="USD">600.25</InstdAmt>
+                </Amt>
+                <Cdtr>
+                    <Nm>Vendor Two</Nm>
+                </Cdtr>
+            </CdtTrfTxInf>
+        </PmtInf>
     </CstmrCdtTrfInitn>
 </Document>

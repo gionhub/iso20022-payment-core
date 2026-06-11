@@ -1,4 +1,4 @@
-﻿pub mod classification;
+pub mod classification;
 pub mod error;
 pub mod model;
 pub mod parser;
@@ -28,6 +28,10 @@ pub fn parse_document(xml: &str) -> Result<ParsedMessage> {
 
 pub fn validate_basic(xml: &str) -> ValidationReport {
     Validator::new().validate_basic(xml)
+}
+
+pub fn validate_full(xml: &str) -> ValidationReport {
+    Validator::new().validate_full(xml)
 }
 
 #[cfg(test)]
@@ -90,3 +94,5 @@ mod tests {
         assert_eq!(report.issues[0].code, "ISO20022_BASIC_VALIDATION_ERROR");
     }
 }
+
+pub mod validation;

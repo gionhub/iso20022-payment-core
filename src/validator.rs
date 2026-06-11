@@ -1,7 +1,8 @@
-﻿use crate::error::Result;
+use crate::error::Result;
 use crate::model::ParsedMessage;
 use crate::parser::Iso20022Parser;
 use crate::report::{ValidationIssue, ValidationReport};
+use crate::validation::validate_message;
 use chrono::DateTime;
 use rust_decimal::Decimal;
 
@@ -26,6 +27,17 @@ impl Validator {
             Ok(parsed) => self.validate_parsed_message(parsed),
             Err(error) => ValidationReport::invalid(ValidationIssue::error(
                 "ISO20022_BASIC_VALIDATION_ERROR",
+                error.to_string(),
+                Some("/Document".to_string()),
+            )),
+        }
+    }
+
+    pub fn validate_full(&self, xml: &str) -> ValidationReport {
+        match self.inspect(xml) {
+            Ok(parsed) => validate_message(&parsed),
+            Err(error) => ValidationReport::invalid(ValidationIssue::error(
+                "ISO20022_FULL_VALIDATION_ERROR",
                 error.to_string(),
                 Some("/Document".to_string()),
             )),
