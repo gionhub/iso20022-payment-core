@@ -95,4 +95,12 @@ mod tests {
     }
 }
 
+#[cfg(feature = "observability")]
+pub mod observability;
 pub mod validation;
+
+#[cfg(feature = "security")]
+pub mod security;
+
+#[cfg(feature = "xml_normalization")]
+pub mod xml_normalization;

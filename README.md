@@ -1,10 +1,10 @@
-# iso20022-payment-core
+﻿# iso20022-payment-core
 
 Rust crate for parsing, classifying and validating ISO 20022 payment messages.
 
 ## Status
 
-Phase 03 implemented locally: MVP message validation rules for pain, pacs and camt families, full validation API, optional CLI feature, updated fixtures and QA validation across default and optional features.
+Phase 04 implemented locally: hardening, optional observability, lightweight security, SHA-256, fingerprint, SecureBuffer with zeroize, secure digest comparison with subtle, deterministic xml_normalization, tampering tests, property tests, fuzz target and optional benchmarks.
 
 ## Scope
 
@@ -19,6 +19,9 @@ Initial MVP scope:
 - MVP message validation rules.
 - Validation reports.
 - Optional CLI for local inspection and validation.
+- Optional observability.
+- Optional lightweight security helpers.
+- Optional deterministic XML normalization for local hashing and tests.
 
 Implemented in Phase 01:
 
@@ -70,19 +73,45 @@ Implemented in Phase 03:
 - QA executed with default features and optional cli, observability and streaming features.
 - Clippy executed with -D warnings.
 
+Implemented in Phase 04:
+
+- Optional observability module under src/observability.rs.
+- Tracing subscriber initialization helpers.
+- Message spans and structured validation events.
+- Optional security module under src/security.rs.
+- SHA-256 digest helpers.
+- XML SHA-256 helper.
+- Fingerprint helper.
+- Digest verification with constant-time comparison using subtle.
+- SecureBuffer backed by zeroize on drop.
+- Optional xml_normalization module under src/xml_normalization.rs.
+- Deterministic XML normalization for local hashing and reproducible tests.
+- Normalized XML SHA-256 helper.
+- Tampering tests for amount, currency, MsgId and broken XML.
+- Property tests for arbitrary parser and validator input without panic.
+- Fuzz target under fuzz/fuzz_targets/fuzz_parser.rs.
+- Criterion benchmark under benches/parser_bench.rs.
+- Benchmarks for parse_document, validate_basic, validate_full and security XML SHA-256.
+
+Important xml_normalization note:
+
+xml_normalization is not official XML C14N and must not be used as a productive XMLDSig canonicalization layer.
+
 Out of initial MVP:
 
 - Runtime XSD validation.
 - XMLDSig.
 - PKCS#12.
 - Official C14N.
+- XSD codegen.
+- Feature full.
 - Real banking network integration.
 - HTTP API.
 - Database.
 - Worker or queue processing.
 - Deep financial validation beyond the MVP rules implemented in Phase 03.
 
-## Supported message families in Phase 03
+## Supported message families in Phase 04
 
 | Family | Message | Status |
 |---|---|---|
@@ -140,6 +169,39 @@ let full_report = validate_full(xml);
 assert!(full_report.valid);
 ~~~
 
+## Security usage
+
+Available with the security feature.
+
+~~~rust
+use iso20022_payment_core::security::Digest;
+
+let xml = "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.03\"></Document>";
+
+let digest = Digest::xml_sha256(xml);
+let same_digest = Digest::xml_sha256(xml);
+
+Digest::verify(&digest, &same_digest)?;
+~~~
+
+## XML normalization usage
+
+Available with the xml_normalization feature.
+
+~~~rust
+use iso20022_payment_core::xml_normalization::XmlNormalizer;
+
+let xml = r#"<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"><CstmrCdtTrfInitn /></Document>"#;
+
+let normalized = XmlNormalizer::normalize(xml)?;
+let digest = XmlNormalizer::normalized_sha256(xml)?;
+
+assert!(!normalized.value.is_empty());
+assert_eq!(digest.len(), 64);
+~~~
+
+xml_normalization is deterministic for local hashing and tests, but it is not official XML C14N.
+
 ## Public API
 
 | Function | Purpose |
@@ -174,6 +236,7 @@ Additional technical documentation is available in the docs folder.
 | docs/CRATE_FLOW.md | Explains the internal crate flow from receiving XML to returning a ValidationReport. |
 | docs/REVIEWER_GUIDE.md | Short guide for recruiters or technical reviewers explaining project value, scope and architecture. |
 | docs/ARCHITECTURE.md | Describes internal modules, design decisions and technical architecture. |
+| docs/BENCHMARKS_PHASE_04.md | Explains Phase 04 benchmark results in plain language. |
 
 ## Project structure
 
@@ -184,7 +247,13 @@ iso20022-payment-core/
 |-- CHANGELOG.md
 |-- LICENSE-MIT
 |-- LICENSE-APACHE
+|-- benches/
+|   +-- parser_bench.rs
 |-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- BENCHMARKS_PHASE_04.md
+|   |-- CRATE_FLOW.md
+|   +-- REVIEWER_GUIDE.md
 |-- assets/
 |   +-- rust_repo.png
 |-- examples/
@@ -192,6 +261,10 @@ iso20022-payment-core/
 |-- fixtures/
 |   |-- valid/
 |   +-- invalid/
+|-- fuzz/
+|   |-- Cargo.toml
+|   +-- fuzz_targets/
+|       +-- fuzz_parser.rs
 |-- src/
 |   |-- bin/
 |   |   +-- iso20022_payment_core.rs
@@ -205,12 +278,17 @@ iso20022-payment-core/
 |   |-- error.rs
 |   |-- lib.rs
 |   |-- model.rs
+|   |-- observability.rs
 |   |-- parser.rs
 |   |-- report.rs
-|   +-- validator.rs
+|   |-- security.rs
+|   |-- validator.rs
+|   +-- xml_normalization.rs
 +-- tests/
     |-- integration_classification_test.rs
     |-- integration_validator_test.rs
+    |-- proptest_xml.rs
+    |-- tampering_tests.rs
     +-- validation_rules_test.rs
 ~~~
 
@@ -223,17 +301,30 @@ cargo fmt
 cargo fmt --check
 cargo check
 cargo test
-cargo test --features cli
 cargo test --features observability
-cargo test --features streaming
+cargo test --features security
+cargo test --features xml_normalization
+cargo test --features cli
+cargo test --features "security xml_normalization observability cli"
 cargo clippy -- -D warnings
+cargo bench
+cargo bench --features security
 cargo run --example basic_usage
 cargo run --features cli --bin iso20022-payment-core -- validate fixtures\valid\pain.001.001.03.xml
 ~~~
 
+Optional fuzzing validation:
+
+~~~powershell
+cargo install cargo-fuzz
+cargo fuzz run fuzz_parser
+~~~
+
+cargo fuzz is separate from cargo test and cargo bench.
+
 ## Current test coverage
 
-Phase 03 includes unit and integration tests for:
+Phase 04 includes unit, integration, tampering and property tests for:
 
 - Domain errors.
 - Base model.
@@ -264,6 +355,48 @@ Phase 03 includes unit and integration tests for:
 - Optional CLI feature.
 - Optional observability feature.
 - Optional streaming feature.
+- Optional security feature.
+- Optional xml_normalization feature.
+- SHA-256 digest stability.
+- Constant-time digest verification.
+- SecureBuffer API.
+- Deterministic XML normalization.
+- Tampering by amount.
+- Tampering by currency.
+- Tampering by MsgId.
+- Broken XML controlled error.
+- Arbitrary parser inputs without panic.
+- Arbitrary validator inputs without panic.
+
+
+## Benchmarks
+
+Criterion benchmarks are available with:
+
+~~~powershell
+cargo bench
+cargo bench --features security
+~~~
+
+Current benchmark coverage:
+
+- parse_document over a valid pain.001 sample.
+- validate_basic over a valid pain.001 sample.
+- validate_full over a valid pain.001 sample.
+- XML SHA-256 hashing over a valid pain.001 sample when security is enabled.
+
+Latest local Phase 04 benchmark summary:
+
+| Benchmark | Approx result |
+|---|---:|
+| parse_document_valid_pain | 12.949 us |
+| validate_basic_valid_pain | 13.675 us |
+| validate_full_valid_pain | 24.460 us |
+| security_xml_sha256_valid_pain | 4.2974 us |
+
+A plain language explanation of these results is available in docs/BENCHMARKS_PHASE_04.md.
+
+Criterion reports are generated locally under target/criterion and are not versioned.
 
 ## Feature flags
 
@@ -272,8 +405,10 @@ Phase 03 includes unit and integration tests for:
 | xml | XML support for the core parser | Default |
 | validation | Structural and MVP rule validation support | Default |
 | cli | Optional local command line interface | Optional |
-| observability | Optional tracing dependency | Compiles |
-| streaming | Optional quick-xml dependency for future streaming support | Compiles |
+| observability | Optional tracing integration | Optional |
+| streaming | Optional quick-xml dependency for future streaming support | Optional |
+| security | Optional SHA-256, fingerprint, SecureBuffer and subtle verification | Optional |
+| xml_normalization | Optional deterministic XML normalization, not official C14N | Optional |
 
 ## License
 
@@ -281,3 +416,4 @@ This project is licensed under either of the following licenses, at your option:
 
 - MIT License
 - Apache License 2.0
+

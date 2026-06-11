@@ -1,6 +1,81 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to this project will be documented in this file.
+
+## [Unreleased] - Phase 04
+
+### Added
+
+- Optional observability module under src/observability.rs.
+- Tracing subscriber initialization helpers.
+- Message spans and structured validation events.
+- Optional security module under src/security.rs.
+- SHA-256 digest helpers.
+- XML SHA-256 helper.
+- Fingerprint helper.
+- Digest verification with constant-time comparison using subtle.
+- SecureBuffer backed by zeroize on drop.
+- Optional xml_normalization module under src/xml_normalization.rs.
+- Deterministic XML normalization for local hashing and reproducible tests.
+- Normalized XML SHA-256 helper.
+- Tampering tests for amount, currency, MsgId and broken XML.
+- Property tests for arbitrary parser and validator input without panic.
+- Fuzz target under fuzz/fuzz_targets/fuzz_parser.rs.
+- Criterion benchmark under benches/parser_bench.rs.
+- Benchmarks for parse_document, validate_basic, validate_full and security XML SHA-256.
+- Plain language benchmark report in docs/BENCHMARKS_PHASE_04.md.
+
+### Changed
+
+- Cargo package version updated to 0.4.0.
+- Cargo.toml now declares optional security feature.
+- Cargo.toml now declares optional xml_normalization feature.
+- Cargo.toml now includes sha2, hex, zeroize and subtle as optional dependencies.
+- Cargo.toml now includes tracing and tracing-subscriber for observability.
+- Cargo.toml now includes proptest and criterion as dev dependencies.
+- README updated for Phase 04.
+
+### QA
+
+- cargo fmt.
+- cargo fmt --check.
+- cargo check.
+- cargo test.
+- cargo test --features observability.
+- cargo test --features security.
+- cargo test --features xml_normalization.
+- cargo test --features cli.
+- cargo test --features "security xml_normalization observability cli".
+- cargo clippy -- -D warnings.
+- cargo bench.
+- cargo bench --features security.
+
+### Benchmarks
+
+- parse_document_valid_pain.
+- validate_basic_valid_pain.
+- validate_full_valid_pain.
+- security_xml_sha256_valid_pain.
+
+### Fuzzing
+
+- fuzz/Cargo.toml created.
+- fuzz/fuzz_targets/fuzz_parser.rs created.
+- cargo fuzz run fuzz_parser is a separate validation and must be documented if executed.
+
+### Not included
+
+- Runtime XSD validation.
+- XMLDSig.
+- PKCS#12.
+- Official C14N.
+- XSD codegen.
+- Feature full.
+- GitHub Actions.
+- HTTP API.
+- Database.
+- Worker or queue processing.
+- Real banking network integration.
 
 ## [Unreleased] - Phase 03
 
@@ -148,3 +223,4 @@ All notable changes to this project will be documented in this file.
 - Initial ARCHITECTURE.md.
 - Initial smoke test in src/lib.rs.
 - Local Git repository preparation.
+

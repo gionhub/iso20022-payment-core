@@ -1,7 +1,11 @@
-﻿use thiserror::Error;
+use thiserror::Error;
 
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
 pub enum Iso20022Error {
+    #[error("xml normalization error: {0}")]
+    XmlNormalization(String),
+    #[error("security error: {0}")]
+    Security(String),
     #[error("I/O error: {0}")]
     Io(String),
 
