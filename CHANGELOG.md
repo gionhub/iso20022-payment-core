@@ -1,11 +1,12 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - Phase 05
+## [0.5.0] - 2026-06-15
 
 ### Added
 
+- Technical release preparation for crates.io packaging and dry-run validation.
 - GitHub Actions workflow for Rust CI.
 - Automated formatting check.
 - Automated cargo check.
@@ -18,11 +19,19 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- README updated for Phase 05.
+- Cargo package version updated to 0.5.0.
+- Cargo.toml now declares rust-version = "1.85".
+- Cargo package metadata now excludes .github/ from the crates.io archive.
+- README updated for Phase 05 and release readiness.
 - README is now bilingual with English first and Spanish second.
 - README now includes the Rust CI badge.
 - Project structure now documents .github/workflows/rust.yml.
 - Project structure now documents examples/hardening_usage.rs.
+
+### Removed
+
+- Removed unused streaming feature declaration.
+- Removed unused optional quick-xml dependency.
 
 ### QA
 
@@ -30,6 +39,8 @@ All notable changes to this project will be documented in this file.
 - cargo fmt --check.
 - cargo check.
 - cargo clippy -- -D warnings.
+- cargo package --allow-dirty.
+- cargo publish --dry-run --allow-dirty.
 - cargo test.
 - cargo test --features cli.
 - cargo test --features observability.
@@ -41,12 +52,13 @@ All notable changes to this project will be documented in this file.
 
 ### Notes
 
-- This phase implements CI only.
-- CD and crates.io publication remain out of scope.
+- This release includes CI and technical release preparation only.
+- CD remains out of scope.
 - No new ISO 20022 business logic was added.
+- crates.io publication is not executed automatically and still requires explicit manual confirmation.
 - Runtime XSD validation, XMLDSig, PKCS#12 and official C14N remain out of scope.
 
-## [Unreleased] - Phase 04
+## [0.4.0] - Phase 04
 
 ### Added
 
@@ -121,7 +133,7 @@ All notable changes to this project will be documented in this file.
 - Worker or queue processing.
 - Real banking network integration.
 
-## [Unreleased] - Phase 03
+## [0.3.0] - Phase 03
 
 ### Added
 
@@ -160,7 +172,6 @@ All notable changes to this project will be documented in this file.
 - cargo test.
 - cargo test --features cli.
 - cargo test --features observability.
-- cargo test --features streaming.
 - cargo clippy -- -D warnings.
 - cargo test -- --list.
 - Real CLI execution for inspect, validate and validate --json.
@@ -176,7 +187,7 @@ All notable changes to this project will be documented in this file.
 - Worker or queue processing.
 - Real banking network integration.
 
-## [Unreleased] - Phase 02
+## [0.2.0] - Phase 02
 
 ### Added
 
@@ -198,7 +209,6 @@ All notable changes to this project will be documented in this file.
 - Integration validator tests.
 - Basic usage example.
 - Optional observability feature using tracing.
-- Optional streaming feature using quick-xml.
 - Dev dependency proptest for later property tests.
 
 ### Changed
@@ -220,9 +230,9 @@ All notable changes to this project will be documented in this file.
 - Worker or queue processing.
 - Real banking network integration.
 
-## [Unreleased] - Phase 01
+## [0.1.0] - Initial crate setup and base classification
 
-### Added
+### Phase 01 - Added
 
 - Domain error model in src/error.rs.
 - Base ISO 20022 document model in src/model.rs.
@@ -240,7 +250,7 @@ All notable changes to this project will be documented in this file.
 - Cargo dependencies: thiserror, roxmltree, serde, serde_json.
 - Dev dependency: insta.
 
-### Not included
+### Phase 01 - Not included
 
 - Runtime XSD validation.
 - XMLDSig.
@@ -252,9 +262,7 @@ All notable changes to this project will be documented in this file.
 - Worker or queue processing.
 - Real banking network integration.
 
-## [0.1.0] - Phase 00
-
-### Added
+### Phase 00 - Added
 
 - Initial Rust library crate.
 - Base project structure.

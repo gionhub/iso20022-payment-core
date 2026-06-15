@@ -4,8 +4,8 @@
 
 [![Rust](https://img.shields.io/badge/Rust-2024-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
-[![ISO 20022](https://img.shields.io/badge/ISO-20022-316192?style=for-the-badge)](#supported-message-families-in-phase-05-en)
-[![Phase](https://img.shields.io/badge/Phase-05_CI-2ea44f?style=for-the-badge)](#status-en)
+[![ISO 20022](https://img.shields.io/badge/ISO-20022-316192?style=for-the-badge)](#supported-message-families-en)
+[![Release](https://img.shields.io/badge/Release-0.5.0-2ea44f?style=for-the-badge)](#status-en)
 [![CI](https://img.shields.io/badge/GitHub_Actions-Rust_CI-2088ff?style=for-the-badge&logo=githubactions&logoColor=white)](#github-actions-en)
 [![CLI](https://img.shields.io/badge/Feature-cli_optional-5f4b8b?style=for-the-badge)](#optional-cli-en)
 [![Security](https://img.shields.io/badge/Feature-security_optional-b7410e?style=for-the-badge)](#security-usage-en)
@@ -51,7 +51,7 @@
 - [English](#english)
   - [Status](#status)
   - [Scope](#scope)
-  - [Supported message families in Phase 05](#supported-message-families-in-phase-05)
+  - [Supported message families](#supported-message-families)
   - [Basic usage](#basic-usage)
   - [Security usage](#security-usage)
   - [XML normalization usage](#xml-normalization-usage)
@@ -70,7 +70,7 @@
 - [Español](#Español)
   - [Estado](#estado)
   - [Alcance](#alcance)
-  - [Familias de mensajes soportadas en Fase 05](#familias-de-mensajes-soportadas-en-fase-05)
+  - [Familias de mensajes soportadas](#familias-de-mensajes-soportadas-es)
   - [Uso basico](#uso-basico)
   - [Uso de seguridad](#uso-de-seguridad)
   - [Uso de XML normalization](#uso-de-xml-normalization)
@@ -95,7 +95,7 @@
 
 ### Status
 
-Phase 05 implemented locally: GitHub Actions workflow for automated Rust CI, local QA validation, feature-based tests, example execution and future release preparation without productive CD.
+Release 0.5.0 is a pre-1.0 technical preview focused on parsing, classifying and structurally validating ISO 20022 payment messages. It requires Rust 1.85 or newer and includes GitHub Actions CI, local QA validation, feature-based tests, example execution and release preparation without productive CD or automatic crates.io publication.
 
 Phase 04 remains part of the implemented core: hardening, optional observability, lightweight security, SHA-256, fingerprint, SecureBuffer with zeroize, secure digest comparison with subtle, deterministic xml_normalization, tampering tests, property tests, fuzz target and optional benchmarks.
 
@@ -152,7 +152,7 @@ Implemented in Phase 02:
 - Invalid fixtures for malformed XML, unknown namespace, unsupported message, missing required fields, invalid datetime, invalid amount and invalid transaction count.
 - Integration validator tests.
 - Basic example in examples/basic_usage.rs.
-- Optional observability and streaming features compile.
+- Optional observability feature compiles.
 
 Implemented in Phase 03:
 
@@ -170,7 +170,7 @@ Implemented in Phase 03:
 - CLI validate --json command.
 - Updated pain.001.001.03 fixture with payment information and transactions.
 - Validation rules integration tests.
-- QA executed with default features and optional cli, observability and streaming features.
+- QA executed with default features and optional cli, observability, security and xml_normalization features.
 - Clippy executed with -D warnings.
 
 Implemented in Phase 04:
@@ -231,9 +231,9 @@ Out of initial MVP:
 
 ---
 
-<a id="supported-message-families-in-phase-05-en"></a>
+<a id="supported-message-families-en"></a>
 
-### Supported message families in Phase 05
+### Supported message families
 
 | Family | Message | Status |
 |---|---|---|
@@ -558,7 +558,6 @@ Phase 05 keeps the Phase 04 unit, integration, tampering and property test cover
 - Hardening usage example.
 - Optional CLI feature.
 - Optional observability feature.
-- Optional streaming feature.
 - Optional security feature.
 - Optional xml_normalization feature.
 - SHA-256 digest stability.
@@ -621,7 +620,6 @@ Criterion reports are generated locally under target/criterion and are not versi
 | validation | Structural and MVP rule validation support | Default |
 | cli | Optional local command line interface | Optional |
 | observability | Optional tracing integration | Optional |
-| streaming | Optional quick-xml dependency for future streaming support | Optional |
 | security | Optional SHA-256, fingerprint, SecureBuffer and subtle verification | Optional |
 | xml_normalization | Optional deterministic XML normalization, not official C14N | Optional |
 
@@ -682,7 +680,7 @@ Project type: Professional technical portfolio Rust crate
 - [English](#english)
   - [Status](#status)
   - [Scope](#scope)
-  - [Supported message families in Phase 05](#supported-message-families-in-phase-05)
+  - [Supported message families](#supported-message-families)
   - [Basic usage](#basic-usage)
   - [Security usage](#security-usage)
   - [XML normalization usage](#xml-normalization-usage)
@@ -701,7 +699,7 @@ Project type: Professional technical portfolio Rust crate
 - [Español](#Español)
   - [Estado](#estado)
   - [Alcance](#alcance)
-  - [Familias de mensajes soportadas en Fase 05](#familias-de-mensajes-soportadas-en-fase-05)
+  - [Familias de mensajes soportadas](#familias-de-mensajes-soportadas-es)
   - [Uso basico](#uso-basico)
   - [Uso de seguridad](#uso-de-seguridad)
   - [Uso de XML normalization](#uso-de-xml-normalization)
@@ -726,7 +724,7 @@ Project type: Professional technical portfolio Rust crate
 
 ### Estado
 
-Fase 05 implementada localmente: workflow de GitHub Actions para Rust CI automatizado, validacion local QA, pruebas por features, ejecucion de ejemplos y preparacion de release futuro sin CD productivo.
+Release 0.5.0 es una technical preview pre-1.0 enfocada en parsear, clasificar y validar estructuralmente mensajes de pago ISO 20022. Requiere Rust 1.85 o superior e incluye GitHub Actions CI, validacion local QA, pruebas por features, ejecucion de ejemplos y preparacion de release sin CD productivo ni publicacion automatica en crates.io.
 
 Fase 04 sigue como parte del core implementado: hardening, observabilidad opcional, seguridad ligera, SHA-256, fingerprint, SecureBuffer con zeroize, comparacion segura de digest con subtle, xml_normalization deterministica, pruebas de manipulacion, pruebas de propiedades, fuzz target y benchmarks opcionales.
 
@@ -783,7 +781,7 @@ Implementado en Fase 02:
 - Fixtures invalidos para XML mal formado, namespace desconocido, mensaje no soportado, campos requeridos faltantes, datetime invalido, monto invalido y conteo de transacciones invalido.
 - Pruebas de integracion del validador.
 - Ejemplo basico en examples/basic_usage.rs.
-- Features opcionales observability y streaming compilan.
+- Feature opcional observability compila.
 
 Implementado en Fase 03:
 
@@ -801,7 +799,7 @@ Implementado en Fase 03:
 - Comando CLI validate --json.
 - Fixture pain.001.001.03 actualizado con informacion de pago y transacciones.
 - Pruebas de integracion de reglas de validacion.
-- QA ejecutado con features default y features opcionales cli, observability y streaming.
+- QA ejecutado con features default y features opcionales cli, observability, security y xml_normalization.
 - Clippy ejecutado con -D warnings.
 
 Implementado en Fase 04:
@@ -862,9 +860,9 @@ Fuera del MVP inicial:
 
 ---
 
-<a id="familias-de-mensajes-soportadas-en-fase-05-es"></a>
+<a id="familias-de-mensajes-soportadas-es"></a>
 
-### Familias de mensajes soportadas en Fase 05
+### Familias de mensajes soportadas
 
 | Familia | Mensaje | Estado |
 |---|---|---|
@@ -1189,7 +1187,6 @@ Fase 05 conserva la cobertura de pruebas unitarias, integracion, manipulacion y 
 - Ejemplo hardening_usage.
 - Feature opcional CLI.
 - Feature opcional observability.
-- Feature opcional streaming.
 - Feature opcional security.
 - Feature opcional xml_normalization.
 - Estabilidad SHA-256.
@@ -1252,7 +1249,6 @@ Los reportes Criterion se generan localmente bajo target/criterion y no se versi
 | validation | Soporte de validacion estructural y reglas MVP | Default |
 | cli | Interfaz local de linea de comandos opcional | Opcional |
 | observability | Integracion opcional con tracing | Opcional |
-| streaming | Dependencia opcional quick-xml para soporte streaming futuro | Opcional |
 | security | SHA-256, fingerprint, SecureBuffer y verificacion subtle opcional | Opcional |
 | xml_normalization | Normalizacion XML deterministica opcional, no C14N oficial | Opcional |
 
